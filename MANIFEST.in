@@ -1,0 +1,8 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include SKILL.md
+recursive-include src/mcp_trust_spend_guard py.typed
+recursive-include examples *.json
+recursive-include conda-recipe *.yaml
+recursive-include rust Cargo.toml *.rs

@@ -1,0 +1,41 @@
+{
+  "mcpServers": {
+    "warehouse-catalog": {
+      "command": "python",
+      "args": ["-m", "warehouse_mcp.server"],
+      "env": {
+        "LOG_LEVEL": "INFO"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Retrieve current weather forecast for a given city code.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "pattern": "^[A-Za-z -]{2,40}$"
+          }
+        },
+        "required": ["city"]
+      }
+    },
+    {
+      "name": "query_inventory",
+      "description": "Look up warehouse SKU stock quantity by deterministic SKU identifier.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "pattern": "^SKU-[0-9]{6}$"
+          }
+        },
+        "required": ["sku"]
+      }
+    }
+  ]
+}

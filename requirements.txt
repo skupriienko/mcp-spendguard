@@ -1,0 +1,1 @@
+# Core CLI & library have zero external dependencies (pure Python >=3.10 stdlib)

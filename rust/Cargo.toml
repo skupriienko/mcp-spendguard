@@ -1,0 +1,15 @@
+[package]
+name = "mcp-trust-spend-guard-rs"
+version = "1.0.0"
+edition = "2021"
+authors = ["Serhii Kupriienko <61395455+skupriienko@users.noreply.github.com>"]
+license = "MIT"
+description = "Sub-millisecond Rust L7 STDIO JSON-RPC 2.0 sanitizer, FNV-1a schema fingerprinter, OWASP MCP03 scanner & No-Progress Circuit Breaker"
+
+[lib]
+name = "mcp_trust_spend_guard_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mcp-trust-guard-rs"
+path = "src/main.rs"
