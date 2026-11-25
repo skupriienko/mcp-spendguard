@@ -1,6 +1,6 @@
 # Enterprise MCP Trust & Runaway Spend Guard (`mcp-trust-spend-guard`)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache-2.0 + Commercial](https://img.shields.io/badge/License-Apache--2.0%20%2B%20Commercial-blue.svg)](LICENSE-COMMERCIAL.md)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 [![Rust: 2021 Edition](https://img.shields.io/badge/Rust-2021%20Edition-orange.svg)](rust/Cargo.toml)
 [![Conda-Forge Ready](https://img.shields.io/badge/conda--forge-noarch%3A%20python-green.svg)](conda-recipe/meta.yaml)
@@ -161,6 +161,16 @@ cargo test --offline --manifest-path rust/Cargo.toml
 
 ---
 
+## 💳 Open-Core Licensing & Monetization Flow
+
+`mcp-trust-spend-guard` follows **Variant A Open-Core Dual-Contour Licensing**:
+
+- **Core (`Apache-2.0`, [`LICENSE`](LICENSE)):** Local CLI (`scan`, `lock`, `verify`, `benchmark`), `McpSecurityScanner`, `LockfileManager`, `StdioSanitizer`, and Rust STDIO filter remain permanently open-source (`PyPI` & `conda-forge` compatible).
+- **Small-Team Community Seed Grant (`< 200` Employees — Free, [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)):** Self-hosted Control Plane (`MCP_GUARD_ENFORCE_LICENSE=0`) is free for solo devs, OSS, and organizations with `< 200` employees and `< $10M` revenue.
+- **Enterprise Control Plane (`>= 200` Employees or Regulated Audit — `$199/mo`):** Enable `MCP_GUARD_ENFORCE_LICENSE=1`. Pro endpoints (`/v1/guard/call`, `/v1/telemetry/summary`, and `/v1/scan` with `include_sarif=true`) enforce `X-MCP-Guard-License: mcp_guard_live_...` (`HTTP 402` if missing/invalid), provisioned automatically via `HMAC-SHA256` Merchant-of-Record webhooks (`POST /v1/webhooks/mor`).
+
+---
+
 ## 📄 License
 
-Distributed under the [MIT License](LICENSE).
+Core tooling licensed under [Apache License 2.0](LICENSE); Enterprise Control Plane & Audit features governed by [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md).

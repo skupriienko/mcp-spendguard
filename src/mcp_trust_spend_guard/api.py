@@ -49,6 +49,7 @@ class StdioSanitizeRequest(BaseModel):
 def create_app(
     db_path: Path | None = None,
     webhook_secret: str | None = None,
+    require_license_for_pro: bool | None = None,
 ) -> FastAPI:
     """Create the FastAPI Control Plane application instance."""
     resolved_db = db_path or (Path(tempfile.gettempdir()) / "mcp_trust_spend_guard.db")
@@ -57,11 +58,28 @@ def create_app(
         or os.environ.get("MCP_GUARD_WEBHOOK_SECRET")
         or secrets.token_hex(16)
     )
+    enforced = (
+        require_license_for_pro
+        if require_license_for_pro is not None
+        else (os.environ.get("MCP_GUARD_ENFORCE_LICENSE", "0") == "1")
+    )
     vault = TelemetryVault(resolved_db)
     scanner = McpSecurityScanner()
     lock_mgr = LockfileManager(scanner=scanner)
     breaker = NoProgressCircuitBreaker()
     sanitizer = StdioSanitizer()
+
+    def _verify_pro_license(license_token: str | None) -> None:
+        if not enforced:
+            return
+        if not license_token or not vault.verify_license_token(license_token):
+            raise HTTPException(
+                status_code=402,
+                detail=(
+                    "Commercial license required (>=200 employees or Enterprise Control Plane). "
+                    "Pass a valid X-MCP-Guard-License key provisioned via MoR checkout."
+                ),
+            )
 
     app = FastAPI(
         title="Enterprise MCP Trust & Runaway Spend Guard API",
@@ -78,11 +96,17 @@ def create_app(
             "status": "ok",
             "service": "mcp-trust-spend-guard",
             "version": "1.0.0",
+            "licensing_mode": "commercial_enforced" if enforced else "community_seed_under_200",
             "worm_chain_valid": vault.verify_worm_chain(),
         }
 
     @app.post("/v1/scan")
-    def scan_endpoint(req: ScanRequest) -> dict[str, Any]:
+    def scan_endpoint(
+        req: ScanRequest,
+        x_mcp_guard_license: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        if req.include_sarif:
+            _verify_pro_license(x_mcp_guard_license)
         report = scanner.scan_payload(req.payload)
         out = report.to_dict()
         if req.include_sarif:
@@ -95,7 +119,11 @@ def create_app(
         return {"lockfile": lockfile.to_dict()}
 
     @app.post("/v1/guard/call")
-    def guard_call_endpoint(req: GuardCallRequest) -> dict[str, Any]:
+    def guard_call_endpoint(
+        req: GuardCallRequest,
+        x_mcp_guard_license: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        _verify_pro_license(x_mcp_guard_license)
         lock_obj = lock_mgr.from_dict(req.lockfile)
         gateway = McpGuardGateway(
             lockfile=lock_obj,
@@ -116,7 +144,10 @@ def create_app(
         return sanitizer.sanitize_lines(req.lines).to_dict()
 
     @app.get("/v1/telemetry/summary")
-    def telemetry_summary_endpoint() -> dict[str, Any]:
+    def telemetry_summary_endpoint(
+        x_mcp_guard_license: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        _verify_pro_license(x_mcp_guard_license)
         return vault.get_summary().to_dict()
 
     @app.post("/v1/webhooks/mor")

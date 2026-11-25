@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import hmac
 import json
 import secrets
 import sqlite3
@@ -221,6 +222,19 @@ class TelemetryVault:
                 "api_token": token,
                 "idempotent_replay": False,
             }
+
+    def verify_license_token(self, token: str) -> bool:
+        """Verify an active commercial API license token provisioned via MoR webhook."""
+        if not token or not token.startswith("mcp_guard_live_"):
+            return False
+        with contextlib.closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT api_token FROM webhook_events WHERE api_token = ?",
+                (token,),
+            ).fetchone()
+        if row is None:
+            return False
+        return hmac.compare_digest(str(row["api_token"]), token)
 
     def export_json_summary(self) -> str:
         return json.dumps(self.get_summary().to_dict(), indent=2)

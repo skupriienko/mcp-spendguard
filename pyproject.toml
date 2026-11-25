@@ -10,7 +10,7 @@ readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
 ]
-license = "MIT"
+license = "Apache-2.0"
 requires-python = ">=3.10"
 keywords = [
   "mcp",
