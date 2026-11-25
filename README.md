@@ -9,6 +9,24 @@
 **Deterministic L7 Model Context Protocol (`MCP`) Proxy, Cryptographic `SHA-256` Schema Lockfile (`mcp-lock.json`), OWASP MCP03:2025 Anti-Poisoning Scanner, `stdout` Stream Sanitizer & No-Progress Token-Loop Circuit Breaker.**
 
 > **Portfolio Lineage:** Flagship **100% Founder Stack Match (`🟢 DIRECT 🌟`)** implementation of **Prototype #12 (`mcp-trust-spend-guard`, Overall MCDA Rank #2 — `96.0 / 100`, Ideality $I = 8.00$, 100% `Code Nodes`)** from `domain:business`.
+>
+> **Українська документація:** Детальний опис 4 рубежів захисту та всіх режимів запуску — у [docs/ARCHITECTURE_AND_USAGE_UK.md](docs/ARCHITECTURE_AND_USAGE_UK.md).
+
+---
+
+## ⚙️ How It Works (4-Layer Deterministic Pipeline)
+
+Zero LLM calls sit on the execution path (`~0.11 ms/call` measured benchmark, 45x faster than the `< 5.0 ms` SLA):
+
+```text
+[AI Agent] ──(JSON-RPC 2.0)──▶ [MCP Trust & Spend Guard] ──▶ [MCP Server (npx / uvx / HTTP)]
+                                  │  1. STDIO Sanitizer (stdout -> stderr, <= 1 MiB)
+                                  │  2. OWASP MCP03:2025 Static/Runtime Scanner
+                                  │  3. SHA-256 Schema Lockfile (mcp-lock.json)
+                                  │  4. No-Progress Loop Circuit Breaker (3x strike)
+                                  ▼
+                         [SQLite WAL WORM Vault] (SHA-256 hash chain + tokens/$ saved)
+```
 
 ---
 
@@ -60,16 +78,20 @@ pip install -e .
 pip install -e ".[dev]"
 ```
 
-### 2. CLI Usage (`mcp-trust-guard`)
+### 2. Mode A — CLI Usage (`mcp-trust-guard` / `mcp-guard`)
 ```bash
 # Scan an MCP configuration or tools/list JSON for OWASP MCP03 vectors
 mcp-trust-guard scan examples/poisoned_mcp_server.json
 
-# Export GitHub Code Scanning SARIF v2.1.0 report
+# Export JSON or GitHub Code Scanning SARIF v2.1.0 report
+mcp-trust-guard scan examples/poisoned_mcp_server.json --json
 mcp-trust-guard scan examples/poisoned_mcp_server.json --sarif
 
+# Fail with exit code 2 in CI/CD when CRITICAL findings are present
+mcp-trust-guard scan examples/poisoned_mcp_server.json --fail-on-critical
+
 # Generate a cryptographic SHA-256 lockfile (mcp-lock.json)
-mcp-trust-guard lock examples/safe_mcp_server.json --output mcp-lock.json
+mcp-trust-guard lock examples/safe_mcp_server.json --output mcp-lock.json --server-name prod-catalog
 
 # Verify live MCP tools against the pinned lockfile
 mcp-trust-guard verify examples/safe_mcp_server.json --lockfile mcp-lock.json --json
@@ -78,11 +100,63 @@ mcp-trust-guard verify examples/safe_mcp_server.json --lockfile mcp-lock.json --
 mcp-trust-guard benchmark --json
 ```
 
-### 3. Rust L7 Data Plane (`rust/`)
+### 3. Mode B — FastAPI Control Plane (`uvicorn`)
+Requires the optional API stack (`pip install -e ".[api]"`). Launch using the `create_app` factory:
+```bash
+MCP_GUARD_WEBHOOK_SECRET="replace-with-hmac-secret" \
+  uvicorn mcp_trust_spend_guard.api:create_app --factory --port 8080
+```
+Interactive OpenAPI docs are served at `/docs`. Key endpoints:
+
+| Endpoint | Purpose |
+| :--- | :--- |
+| `GET /health` | Liveness status + SQLite WAL WORM chain integrity (`worm_chain_valid`) |
+| `POST /v1/scan` | Scan `mcpServers` / `tools` payload with optional SARIF v2.1.0 export |
+| `POST /v1/lock` | Generate canonical `SHA-256` `mcp-lock.json` lockfile from trusted tools |
+| `POST /v1/guard/call` | Evaluate `tools/call` against lockfile, MCP03 rules & loop breaker |
+| `POST /v1/stdio/sanitize` | Separate valid JSON-RPC 2.0 stdout frames from log noise |
+| `GET /v1/telemetry/summary` | Retrieve blocked counts, loops broken, tokens & USD saved |
+| `POST /v1/webhooks/mor` | Idempotent `HMAC-SHA256` (`X-MoR-Signature`) Merchant-of-Record webhook handler |
+
+### 4. Mode C — Native Rust L7 STDIO Data Plane (`mcp-trust-guard-rs`)
+Zero external crate dependencies (`std`-only, reproducible offline builds):
 ```bash
 cd rust
 cargo test --offline
 cargo build --release --offline
+
+# Stream-filter noisy MCP stdout into clean JSON-RPC 2.0 stdout + stderr diagnostics
+printf 'npm warn deprecated inflight@1.0.6\n{"jsonrpc":"2.0","id":1,"result":{}}\n' \
+  | ./target/release/mcp-trust-guard-rs
+```
+
+### 5. Mode D — Python SDK, Docker & Verification Suite
+```python
+from pathlib import Path
+from mcp_trust_spend_guard import McpGuardGateway, TelemetryVault
+
+tools = [{
+    "name": "query_inventory",
+    "description": "Look up SKU stock quantity.",
+    "inputSchema": {"type": "object", "properties": {"sku": {"type": "string"}}},
+}]
+
+vault = TelemetryVault(Path("guard_telemetry.db"))
+gateway = McpGuardGateway.from_tools(tools, server_name="erp-mcp", vault=vault)
+decision = gateway.evaluate_call("session-1", tools[0], {"sku": "SKU-000123"}, None)
+print(decision.verdict, vault.get_summary().to_dict())
+```
+
+```bash
+# Multi-stage Rust + Python container
+docker build -t mcp-trust-spend-guard:1.0.0 .
+docker run --rm mcp-trust-spend-guard:1.0.0 benchmark --json
+
+# Full Python + Rust quality & test suite
+ruff check src tests
+mypy --strict src
+pytest -W error
+cargo test --offline --manifest-path rust/Cargo.toml
 ```
 
 ---
