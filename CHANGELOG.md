@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.0.0] - 2026-11-24 (`2026.11.24`)
+## [1.0.0] - 2026-11-25
 
 ### Added
 - **Module A (`scanner.py`):** Deterministic static and runtime scanner for **OWASP MCP03:2025 Tool Poisoning / Schema Rug-Pull** (`MCP03-UNICODE-HIDDEN`, `MCP03-TOOL-POISONING`, `MCP03-SECRET-EXFIL`, `MCP03-ENV-HIJACK`, `MCP03-SHELL-PIPE`, `MCP03-SCHEMA-REDOS`) with GitHub Code Scanning **SARIF v2.1.0** export.
@@ -14,4 +14,6 @@ All notable changes to this project will be documented in this file.
 - **Module C (`storage.py`, `api.py`, `cli.py`):**
   - SQLite WAL `TelemetryVault` with cryptographic **SHA-256 WORM hash-chaining** and idempotent Merchant-of-Record (`$199/mo`) webhook ingestion (`HMAC-SHA256`).
   - **FastAPI Control Plane** (`/health`, `/v1/scan`, `/v1/lock`, `/v1/guard/call`, `/v1/stdio/sanitize`, `/v1/telemetry/summary`, `/v1/webhooks/mor`).
-  - **Cross-Platform Packaging:** PEP 517/621 `pyproject.toml`, PEP 561 `py.typed`, `conda-forge` recipe (`conda-recipe/meta.yaml`), multi-stage `Dockerfile`, and GitHub Actions CI.
+  - **Open-Core Dual-Contour Licensing:** `Apache-2.0` Core (`LICENSE`) plus `LICENSE-COMMERCIAL.md` Community Seed Grant (`< 200` employees & `< $10M` revenue free via `MCP_GUARD_ENFORCE_LICENSE=0`) and Commercial Enterprise Control Plane (`>= 200` employees or regulated audit `$199/mo` via `MCP_GUARD_ENFORCE_LICENSE=1` enforcing `X-MCP-Guard-License` -> `HTTP 402` using `TelemetryVault.verify_license_token()`).
+  - **Architecture & Operations Manual:** Comprehensive 4-layer defense specification and 4-mode launch guide in `docs/ARCHITECTURE_AND_USAGE.md`.
+  - **Cross-Platform Packaging & Hygiene Guards:** PEP 517/621 `pyproject.toml`, PEP 561 `py.typed`, `conda-forge` recipe (`conda-recipe/meta.yaml`), multi-stage `Dockerfile`, GitHub Actions CI, 11-test `pytest -W error` suite, and 3-test offline Rust suite.
