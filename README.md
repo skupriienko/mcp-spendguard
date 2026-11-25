@@ -10,7 +10,7 @@
 
 > **Portfolio Lineage:** Flagship **100% Founder Stack Match (`🟢 DIRECT 🌟`)** implementation of **Prototype #12 (`mcp-trust-spend-guard`, Overall MCDA Rank #2 — `96.0 / 100`, Ideality $I = 8.00$, 100% `Code Nodes`)** from `domain:business`.
 >
-> **Українська документація:** Детальний опис 4 рубежів захисту та всіх режимів запуску — у [docs/ARCHITECTURE_AND_USAGE_UK.md](docs/ARCHITECTURE_AND_USAGE_UK.md).
+> **Architecture & Operations Manual:** Detailed 4-layer security specification and launch guide in [docs/ARCHITECTURE_AND_USAGE.md](docs/ARCHITECTURE_AND_USAGE.md).
 
 ---
 

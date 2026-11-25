@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import warnings
 from pathlib import Path
 
@@ -463,3 +464,41 @@ def test_open_core_license_gate_community_vs_enterprise(tmp_path: Path) -> None:
     assert r_guard_ok.status_code == 200
     assert r_guard_ok.json()["verdict"] == "ALLOW_EXECUTION"
     assert ent_client.get("/v1/telemetry/summary", headers=headers).status_code == 200
+
+
+def test_english_only_package_invariant() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    assert (repo_root / "docs" / "ARCHITECTURE_AND_USAGE.md").is_file()
+    assert not (repo_root / "docs" / "ARCHITECTURE_AND_USAGE_UK.md").exists()
+
+    excluded_dirs = {
+        ".git",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        "rust/target",
+        "build",
+        "dist",
+        "__pycache__",
+    }
+    allowed_suffixes = {".py", ".rs", ".md", ".toml", ".yaml", ".yml", ".json", ".txt", ".sh"}
+    allowed_names = {"Dockerfile", "LICENSE", "MANIFEST.in"}
+    cyrillic_re = re.compile(r"[\u0400-\u04FF]")
+
+    offenders: list[str] = []
+    for path in repo_root.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(repo_root)
+        rel_str = rel.as_posix()
+        if any(
+            rel_str == ex or rel_str.startswith(f"{ex}/") or ex in rel.parts
+            for ex in excluded_dirs
+        ):
+            continue
+        if path.suffix in allowed_suffixes or path.name in allowed_names:
+            text = path.read_text(encoding="utf-8")
+            if cyrillic_re.search(text):
+                offenders.append(rel_str)
+
+    assert offenders == [], f"Non-English (Cyrillic) text detected in package files: {offenders}"
