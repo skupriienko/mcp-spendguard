@@ -8,8 +8,6 @@
 
 **Deterministic L7 Model Context Protocol (`MCP`) Proxy, Cryptographic `SHA-256` Schema Lockfile (`mcp-lock.json`), OWASP MCP03:2025 Anti-Poisoning Scanner, `stdout` Stream Sanitizer & No-Progress Token-Loop Circuit Breaker.**
 
-> **Portfolio Lineage:** Flagship **100% Founder Stack Match (`🟢 DIRECT 🌟`)** implementation of **Prototype #12 (`mcp-trust-spend-guard`, Overall MCDA Rank #2 — `96.0 / 100`, Ideality $I = 8.00$, 100% `Code Nodes`)** from `domain:business`.
->
 > **Architecture & Operations Manual:** Detailed 4-layer security specification and launch guide in [docs/ARCHITECTURE_AND_USAGE.md](docs/ARCHITECTURE_AND_USAGE.md).
 
 ---
@@ -42,7 +40,7 @@ Zero LLM calls sit on the execution path (`~0.11 ms/call` measured benchmark, 45
 
 ---
 
-## 🏗️ Dual-Engine Architecture (100% Founder Stack Match)
+## 🏗️ Dual-Engine Architecture (Python Control Plane + Rust Data Plane)
 
 ```text
 mcp-trust-spend-guard/
@@ -161,9 +159,9 @@ cargo test --offline --manifest-path rust/Cargo.toml
 
 ---
 
-## 💳 Open-Core Licensing & Monetization Flow
+## 💳 Licensing & Enterprise Tiers
 
-`mcp-trust-spend-guard` follows **Variant A Open-Core Dual-Contour Licensing**:
+`mcp-trust-spend-guard` uses an **Open-Core Dual-Contour License**:
 
 - **Core (`Apache-2.0`, [`LICENSE`](LICENSE)):** Local CLI (`scan`, `lock`, `verify`, `benchmark`), `McpSecurityScanner`, `LockfileManager`, `StdioSanitizer`, and Rust STDIO filter remain permanently open-source (`PyPI` & `conda-forge` compatible).
 - **Small-Team Community Seed Grant (`< 200` Employees — Free, [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)):** Self-hosted Control Plane (`MCP_GUARD_ENFORCE_LICENSE=0`) is free for solo devs, OSS, and organizations with `< 200` employees and `< $10M` revenue.
