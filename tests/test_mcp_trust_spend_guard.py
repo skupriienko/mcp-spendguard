@@ -395,7 +395,7 @@ def test_open_core_license_gate_community_vs_enterprise(tmp_path: Path) -> None:
     assert r_ent_health.status_code == 200
     assert r_ent_health.json()["licensing_mode"] == "commercial_enforced"
 
-    # Apache-2.0 Trojan-Horse endpoints remain open without license key
+    # Apache-2.0 open-core endpoints remain accessible without a license key
     assert (
         ent_client.post("/v1/scan", json={"payload": _sample_poisoned_payload(), "include_sarif": False}).status_code
         == 200
@@ -502,3 +502,45 @@ def test_english_only_package_invariant() -> None:
                 offenders.append(rel_str)
 
     assert offenders == [], f"Non-English (Cyrillic) text detected in package files: {offenders}"
+
+
+def test_zero_internal_portfolio_leakage_invariant() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    excluded_dirs = {
+        ".git",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        "rust/target",
+        "build",
+        "dist",
+        "__pycache__",
+        "tests",
+    }
+    allowed_suffixes = {".py", ".rs", ".md", ".toml", ".yaml", ".yml", ".json", ".txt", ".sh"}
+    allowed_names = {"Dockerfile", "LICENSE", "MANIFEST.in"}
+    banned_re = re.compile(
+        r"domain:business|portfolio\s+lineage|prototype\s*#|\bmcda\b|ideality|"
+        r"code\s+nodes|founder\s+stack|swarm\s+run|\btokqor\b|\bbwi\b|"
+        r"trojan-horse|variant\s+a|monetization\s+flow",
+        re.IGNORECASE,
+    )
+
+    offenders: list[str] = []
+    for path in repo_root.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(repo_root)
+        rel_str = rel.as_posix()
+        if any(
+            rel_str == ex or rel_str.startswith(f"{ex}/") or ex in rel.parts
+            for ex in excluded_dirs
+        ):
+            continue
+        if path.suffix in allowed_suffixes or path.name in allowed_names:
+            text = path.read_text(encoding="utf-8")
+            match = banned_re.search(text)
+            if match:
+                offenders.append(f"{rel_str}:{match.group(0)}")
+
+    assert offenders == [], f"Internal portfolio/domain terminology leaked into public package: {offenders}"
