@@ -330,3 +330,136 @@ def test_cli_scan_lock_verify_and_benchmark(tmp_path: Path) -> None:
     assert lock_file.is_file()
     assert cli_main(["verify", str(safe_file), "--lockfile", str(lock_file)]) == 0
     assert cli_main(["benchmark", "--json"]) == 0
+
+
+def test_open_core_license_gate_community_vs_enterprise(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    apache_license = (repo_root / "LICENSE").read_text(encoding="utf-8")
+    assert "Apache License" in apache_license
+    assert "Version 2.0" in apache_license
+
+    commercial_license_path = repo_root / "LICENSE-COMMERCIAL.md"
+    assert commercial_license_path.is_file()
+    commercial_text = commercial_license_path.read_text(encoding="utf-8")
+    assert "200" in commercial_text
+    assert "Apache-2.0" in commercial_text
+
+    vault = TelemetryVault(tmp_path / "lic_vault.db")
+    assert vault.verify_license_token("") is False
+    assert vault.verify_license_token("mcp_guard_live_invalid_0000") is False
+    provisioned = vault.record_webhook_event(
+        event_id="evt_lic_001",
+        customer_email="appsec@enterprise250.example",
+        plan_tier="enterprise-199",
+        amount_cents=19900,
+    )
+    assert vault.verify_license_token(str(provisioned["api_token"])) is True
+
+    safe_tools = _sample_safe_tools()
+
+    # 1. Default Community/Seed mode (< 200 employees): Control Plane works without license key
+    seed_app = create_app(
+        db_path=tmp_path / "seed.db",
+        webhook_secret="seed_secret",
+        require_license_for_pro=False,
+    )
+    seed_client = TestClient(seed_app)
+    r_seed_health = seed_client.get("/health")
+    assert r_seed_health.status_code == 200
+    assert r_seed_health.json()["licensing_mode"] == "community_seed_under_200"
+    r_seed_lock = seed_client.post("/v1/lock", json={"server_name": "seed-mcp", "tools": safe_tools})
+    assert r_seed_lock.status_code == 200
+    r_seed_guard = seed_client.post(
+        "/v1/guard/call",
+        json={
+            "session_id": "seed-sess",
+            "lockfile": r_seed_lock.json()["lockfile"],
+            "tool": safe_tools[0],
+            "args": {"city": "Kyiv"},
+            "error_code": None,
+        },
+    )
+    assert r_seed_guard.status_code == 200
+    assert seed_client.get("/v1/telemetry/summary").status_code == 200
+
+    # 2. Enforced Commercial mode (>= 200 employees / Enterprise Control Plane)
+    wh_secret = "ent_mor_secret"
+    ent_app = create_app(
+        db_path=tmp_path / "ent.db",
+        webhook_secret=wh_secret,
+        require_license_for_pro=True,
+    )
+    ent_client = TestClient(ent_app)
+    r_ent_health = ent_client.get("/health")
+    assert r_ent_health.status_code == 200
+    assert r_ent_health.json()["licensing_mode"] == "commercial_enforced"
+
+    # Apache-2.0 Trojan-Horse endpoints remain open without license key
+    assert (
+        ent_client.post("/v1/scan", json={"payload": _sample_poisoned_payload(), "include_sarif": False}).status_code
+        == 200
+    )
+    r_ent_lock = ent_client.post("/v1/lock", json={"server_name": "ent-mcp", "tools": safe_tools})
+    assert r_ent_lock.status_code == 200
+    assert ent_client.post("/v1/stdio/sanitize", json={"lines": ["WARN log"]}).status_code == 200
+
+    # Enterprise Control Plane endpoints require valid X-MCP-Guard-License (HTTP 402 if missing/invalid)
+    r_sarif_blocked = ent_client.post(
+        "/v1/scan", json={"payload": _sample_poisoned_payload(), "include_sarif": True}
+    )
+    assert r_sarif_blocked.status_code == 402
+    r_guard_blocked = ent_client.post(
+        "/v1/guard/call",
+        json={
+            "session_id": "ent-sess",
+            "lockfile": r_ent_lock.json()["lockfile"],
+            "tool": safe_tools[0],
+            "args": {"city": "Lviv"},
+            "error_code": None,
+        },
+        headers={"X-MCP-Guard-License": "mcp_guard_live_fake"},
+    )
+    assert r_guard_blocked.status_code == 402
+    assert ent_client.get("/v1/telemetry/summary").status_code == 402
+
+    # Provision license via MoR webhook and unlock Enterprise endpoints
+    body_bytes = json.dumps(
+        {
+            "event_id": "evt_ent_license_01",
+            "customer_email": "ciso@corp300.example",
+            "plan_tier": "enterprise-199",
+            "amount_cents": 19900,
+        }
+    ).encode("utf-8")
+    sig = hmac.new(wh_secret.encode("utf-8"), body_bytes, hashlib.sha256).hexdigest()
+    r_wh = ent_client.post(
+        "/v1/webhooks/mor",
+        content=body_bytes,
+        headers={"Content-Type": "application/json", "X-MoR-Signature": sig},
+    )
+    assert r_wh.status_code == 200
+    live_key = str(r_wh.json()["api_token"])
+    headers = {"X-MCP-Guard-License": live_key}
+
+    assert (
+        ent_client.post(
+            "/v1/scan",
+            json={"payload": _sample_poisoned_payload(), "include_sarif": True},
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    r_guard_ok = ent_client.post(
+        "/v1/guard/call",
+        json={
+            "session_id": "ent-sess",
+            "lockfile": r_ent_lock.json()["lockfile"],
+            "tool": safe_tools[0],
+            "args": {"city": "Lviv"},
+            "error_code": None,
+        },
+        headers=headers,
+    )
+    assert r_guard_ok.status_code == 200
+    assert r_guard_ok.json()["verdict"] == "ALLOW_EXECUTION"
+    assert ent_client.get("/v1/telemetry/summary", headers=headers).status_code == 200

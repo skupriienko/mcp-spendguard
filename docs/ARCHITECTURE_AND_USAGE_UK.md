@@ -80,8 +80,13 @@ mcp-trust-guard benchmark --json
 
 ```bash
 MCP_GUARD_WEBHOOK_SECRET="replace-with-hmac-secret" \
+MCP_GUARD_ENFORCE_LICENSE=1 \
   uvicorn mcp_trust_spend_guard.api:create_app --factory --port 8080
 ```
+
+> **Open-Core Ліцензування (`Apache-2.0` + `LICENSE-COMMERCIAL.md`):**
+> - За замовчуванням (`MCP_GUARD_ENFORCE_LICENSE=0`) Control Plane працює у режимі **Community Seed Grant** (безкоштовно для соло-розробників і команд **до 200 співробітників**).
+> - При `MCP_GUARD_ENFORCE_LICENSE=1` (компанії **`>= 200` співробітників** або промисловий SOC 2 / ISO 27001 WORM-аудит) ендпоінти `/v1/guard/call`, `/v1/telemetry/summary` та `/v1/scan` (`include_sarif: true`) вимагають заголовок `X-MCP-Guard-License: mcp_guard_live_...` (`HTTP 402` без валідного ключа), який автоматично видає MoR-вебхук `POST /v1/webhooks/mor`.
 
 Інтерактивна OpenAPI-документація доступна за шляхом `/docs`.
 

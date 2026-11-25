@@ -36,7 +36,7 @@ test:
 about:
   home: https://github.com/skupriienko/mcp-trust-spend-guard
   summary: Deterministic L7 MCP Proxy, SHA-256 Schema Lockfile, OWASP MCP03 Scanner & No-Progress Circuit Breaker
-  license: MIT
+  license: Apache-2.0
   license_file: LICENSE
   dev_url: https://github.com/skupriienko/mcp-trust-spend-guard
 
