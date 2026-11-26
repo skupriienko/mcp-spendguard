@@ -1,10 +1,10 @@
 # Enterprise MCP Trust & Runaway Spend Guard (`mcp-trust-spend-guard`)
 
-[![License: Apache-2.0 + Commercial](https://img.shields.io/badge/License-Apache--2.0%20%2B%20Commercial-blue.svg)](LICENSE-COMMERCIAL.md)
-[![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
-[![Rust: 2021 Edition](https://img.shields.io/badge/Rust-2021%20Edition-orange.svg)](rust/Cargo.toml)
-[![Conda-Forge Ready](https://img.shields.io/badge/conda--forge-noarch%3A%20python-green.svg)](conda-recipe/meta.yaml)
-[![Security: OWASP MCP03:2025](https://img.shields.io/badge/OWASP-MCP03%3A2025%20Guard-brightgreen.svg)](#%EF%B8%8F-security--finops-threats-neutralized)
+[![License: Apache-2.0 + Commercial](https://img.shields.io/static/v1?label=License&message=Apache-2.0%20%2B%20Commercial&color=blue)](LICENSE-COMMERCIAL.md)
+[![Python: 3.10+](https://img.shields.io/static/v1?label=Python&message=3.10%2B&color=blue)](pyproject.toml)
+[![Rust: 2021 Edition](https://img.shields.io/static/v1?label=Rust&message=2021%20Edition&color=orange)](rust/Cargo.toml)
+[![Conda-Forge Ready](https://img.shields.io/static/v1?label=conda-forge&message=noarch%3A%20python&color=green)](conda-recipe/meta.yaml)
+[![Security: OWASP MCP03:2025](https://img.shields.io/static/v1?label=OWASP&message=MCP03%3A2025%20Guard&color=brightgreen)](#%EF%B8%8F-security--finops-threats-neutralized)
 
 **Stop silent MCP tool-poisoning, runaway agent token-loop bills, and corrupted `stdout` streams before they hit production.** `mcp-trust-spend-guard` is a drop-in, deterministic L7 Model Context Protocol (`MCP`) proxy and security gateway built for engineering and security teams—combining cryptographic `SHA-256` schema lockfiles (`mcp-lock.json`), an OWASP MCP03:2025 anti-poisoning scanner, a `stdout` stream sanitizer, and a 3-strike no-progress circuit breaker with sub-millisecond overhead (`~0.08 ms/call`).
 
