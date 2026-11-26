@@ -38,5 +38,7 @@ A paid commercial subscription (**`$199/month` per workspace/gateway**, provisio
 
 ## 4. Enforcement & Purchase
 
-- Unlicensed commercial calls to Pro/Enterprise endpoints under `MCP_GUARD_ENFORCE_LICENSE=1` return `HTTP 402 Payment Required`.
-- Subscriptions are processed automatically through our **Merchant-of-Record (Paddle / Lemon Squeezy)** checkout (`$199/mo`, global VAT/Sales Tax handled automatically), which triggers the signed `HMAC-SHA256` webhook to issue an instant `mcp_guard_live_...` license key with zero manual onboarding.
+- Unlicensed commercial calls to Pro/Enterprise endpoints under `MCP_GUARD_ENFORCE_LICENSE=1` return `HTTP 402 Payment Required` with a direct checkout URL.
+- Subscriptions are processed automatically through our **Merchant-of-Record (currently Paddle; `$199/mo`, global VAT/Sales Tax handled automatically)**, which triggers a signed `HMAC-SHA256` webhook (`/v1/webhooks/mor`) to issue an instant `mcp_guard_live_...` license key with zero manual onboarding.
+- Supported verification modes include online key validation (`/v1/license/verify`) and offline cryptographically signed tokens (`Ed25519` / `JWT`) for air-gapped or VPC-isolated deployments.
+- *Note: Specific Merchant-of-Record or payment fulfillment providers may be updated over time as billing infrastructure evolves.*
