@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "mcp-trust-spend-guard-rs"
-version = "1.0.0"
+name = "mcp-spendguard-rs"
+version = "1.0.1"

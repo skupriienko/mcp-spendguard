@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mcp-trust-spend-guard"
-version = "1.0.0"
-description = "Deterministic L7 MCP Proxy, SHA-256 Schema Lockfile, OWASP MCP03 Anti-Poisoning Scanner & No-Progress Token-Loop Circuit Breaker"
+name = "mcp-spendguard"
+version = "1.0.1"
+description = "Stop silent MCP tool-poisoning, schema rug-pulls, stdout JSON-RPC corruption, and runaway agent token loops before they hit production."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -58,19 +58,19 @@ dev = [
 ]
 
 [project.scripts]
-mcp-trust-guard = "mcp_trust_spend_guard.cli:main"
-mcp-guard = "mcp_trust_spend_guard.cli:main"
+mcp-spendguard = "mcp_spendguard.cli:main"
+mcp-guard = "mcp_spendguard.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/mcp-trust-spend-guard"
-Repository = "https://github.com/skupriienko/mcp-trust-spend-guard.git"
-Issues = "https://github.com/skupriienko/mcp-trust-spend-guard/issues"
+Homepage = "https://github.com/skupriienko/mcp-spendguard"
+Repository = "https://github.com/skupriienko/mcp-spendguard.git"
+Issues = "https://github.com/skupriienko/mcp-spendguard/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-mcp_trust_spend_guard = ["py.typed"]
+mcp_spendguard = ["py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

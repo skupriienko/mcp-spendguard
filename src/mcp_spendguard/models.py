@@ -127,9 +127,9 @@ class ScanReport:
                 {
                     "tool": {
                         "driver": {
-                            "name": "mcp-trust-spend-guard",
+                            "name": "mcp-spendguard",
                             "version": "1.0.0",
-                            "informationUri": "https://github.com/skupriienko/mcp-trust-spend-guard",
+                            "informationUri": "https://github.com/skupriienko/mcp-spendguard",
                             "rules": list(rules_seen.values()),
                         }
                     },

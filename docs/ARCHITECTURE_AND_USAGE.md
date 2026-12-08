@@ -1,4 +1,4 @@
-# Architecture & Operations Manual (`mcp-trust-spend-guard`)
+# Architecture & Operations Manual (`mcp-spendguard`)
 
 > **Overview:** Core summary in [README.md](../README.md) · Agent skill contract in [SKILL.md](../SKILL.md) · Licensing terms in [LICENSE](../LICENSE) and [LICENSE-COMMERCIAL.md](../LICENSE-COMMERCIAL.md).
 
@@ -19,12 +19,12 @@ No LLM is ever invoked on the runtime verification path—all enforcement relies
                          [SQLite WAL WORM Vault] (SHA-256 hash chain + tokens/$ saved)
 ```
 
-### Layer 1: STDIO Stream Sanitizer (`StdioSanitizer` / `mcp-trust-guard-rs`)
-- **Implementation:** [`StdioSanitizer`](../src/mcp_trust_spend_guard/proxy.py) (`Python`) and [`classify_stdio_line`](../rust/src/lib.rs) / [`rust/src/main.rs`](../rust/src/main.rs) (`Rust`).
+### Layer 1: STDIO Stream Sanitizer (`StdioSanitizer` / `mcp-spendguard-rs`)
+- **Implementation:** [`StdioSanitizer`](../src/mcp_spendguard/proxy.py) (`Python`) and [`classify_stdio_line`](../rust/src/lib.rs) / [`rust/src/main.rs`](../rust/src/main.rs) (`Rust`).
 - **Behavior:** Real-world MCP servers frequently emit `npm warn` banners, ANSI color logs, or oversized blobs to `stdout` (`gemini-cli#3928`), breaking downstream JSON-RPC parsers. The sanitizer admits only valid JSON-RPC 2.0 frames up to `MAX_FRAME_BYTES = 1_048_576` bytes (`1 MiB`) on `stdout` and diverts all non-JSON or oversized lines to `stderr` prefixed with `[MCP-STDIO-SANITIZER]` / `[STDIO_GUARD_OVERSIZED_FRAME]`.
 
 ### Layer 2: OWASP MCP03:2025 Anti-Poisoning Scanner (`McpSecurityScanner`)
-- **Implementation:** [`McpSecurityScanner`](../src/mcp_trust_spend_guard/scanner.py) with SARIF v2.1.0 export in [`ScanReport.to_sarif()`](../src/mcp_trust_spend_guard/models.py).
+- **Implementation:** [`McpSecurityScanner`](../src/mcp_spendguard/scanner.py) with SARIF v2.1.0 export in [`ScanReport.to_sarif()`](../src/mcp_spendguard/models.py).
 - **Inspects `mcpServers` configs and `tools/list` schemas across 6 attack classes:**
   1. `MCP03-UNICODE-HIDDEN` (`CRITICAL`) — invisible zero-width and bidirectional override codepoints (`U+200B`..`U+200F`, `U+202A`..`U+202E`, `U+2060`, `U+2066`..`U+2069`, `U+FEFF`).
   2. `MCP03-TOOL-POISONING` (`CRITICAL`) — concealed directives (`<IMPORTANT>`, `<SYSTEM>`, `ignore previous instructions`, `silently read`, `<!-- ... -->`).
@@ -34,14 +34,14 @@ No LLM is ever invoked on the runtime verification path—all enforcement relies
   6. `MCP03-SCHEMA-REDOS` (`HIGH`) — nested quantifiers in JSON Schema `pattern` fields (`^(a+)+$`) causing catastrophic backtracking.
 
 ### Layer 3: Cryptographic `SHA-256` Schema Lockfile (`LockfileManager` + `mcp-lock.json`)
-- **Implementation:** [`canonicalize_tool_schema()` & `LockfileManager`](../src/mcp_trust_spend_guard/proxy.py).
+- **Implementation:** [`canonicalize_tool_schema()` & `LockfileManager`](../src/mcp_spendguard/proxy.py).
 - **Behavior:** Canonicalizes `{name, description, inputSchema, annotations}` with sorted keys and computes a deterministic `SHA-256` digest stored in `mcp-lock.json`:
   - Unknown dynamically injected tools return `BLOCKED_UNPINNED_TOOL`.
   - Post-approval description or parameter mutations return `BLOCKED_RUG_PULL_HASH_DRIFT`.
   - Critical `MCP03` violations inside tool definitions return `BLOCKED_MCP03_POISONED_TOOL`.
 
 ### Layer 4: No-Progress Token-Loop Circuit Breaker & WORM Vault (`NoProgressCircuitBreaker` + `TelemetryVault`)
-- **Implementation:** [`NoProgressCircuitBreaker`](../src/mcp_trust_spend_guard/proxy.py) and [`TelemetryVault`](../src/mcp_trust_spend_guard/storage.py).
+- **Implementation:** [`NoProgressCircuitBreaker`](../src/mcp_spendguard/proxy.py) and [`TelemetryVault`](../src/mcp_spendguard/storage.py).
 - **Circuit Breaker:** Hashes `(tool_name, canonical_args, error_code)` per `session_id` in bounded $O(1)$ memory. On the **3rd consecutive identical non-progressing call** (`max_identical_calls=3`), it trips with verdict `CIRCUIT_OPEN_NO_PROGRESS_LOOP` and returns standard JSON-RPC error **`-32099`** before millions of uncached tokens are burned.
 - **SQLite WAL WORM Vault & MoR Billing:** Records every evaluation in `audit_events` linked by a tamper-evident `SHA-256` chain (`prev_hash -> event_hash`, verified via `verify_worm_chain()`), tracks `estimated_tokens_saved` and `estimated_usd_saved`, and idempotently processes Merchant-of-Record webhooks into `webhook_events`.
 
@@ -57,39 +57,39 @@ No LLM is ever invoked on the runtime verification path—all enforcement relies
 
 ## 🚀 3. Four Launch Modes
 
-### Mode A — CLI (`mcp-trust-guard` / `mcp-guard`)
+### Mode A — CLI (`mcp-spendguard` / `mcp-guard`)
 Zero mandatory runtime dependencies (pure Python `>= 3.10` stdlib):
 
 ```bash
 # 1. Scan an MCP server configuration or tools/list JSON for OWASP MCP03 vectors
-mcp-trust-guard scan examples/poisoned_mcp_server.json
+mcp-spendguard scan examples/poisoned_mcp_server.json
 
 # 2. Export JSON or GitHub Code Scanning SARIF v2.1.0 report
-mcp-trust-guard scan examples/poisoned_mcp_server.json --json
-mcp-trust-guard scan examples/poisoned_mcp_server.json --sarif
+mcp-spendguard scan examples/poisoned_mcp_server.json --json
+mcp-spendguard scan examples/poisoned_mcp_server.json --sarif
 
 # 3. Enforce strict CI gate (exits with code 2 if CRITICAL findings exist)
-mcp-trust-guard scan examples/poisoned_mcp_server.json --fail-on-critical
+mcp-spendguard scan examples/poisoned_mcp_server.json --fail-on-critical
 
 # 4. Generate a cryptographic SHA-256 lockfile for approved tools
-mcp-trust-guard lock examples/safe_mcp_server.json --output mcp-lock.json --server-name prod-erp
+mcp-spendguard lock examples/safe_mcp_server.json --output mcp-lock.json --server-name prod-erp
 
 # 5. Verify live tools against the pinned lockfile
-mcp-trust-guard verify examples/safe_mcp_server.json --lockfile mcp-lock.json --json
+mcp-spendguard verify examples/safe_mcp_server.json --lockfile mcp-lock.json --json
 
 # 6. Run the <5ms L7 proxy latency benchmark
-mcp-trust-guard benchmark --json
+mcp-spendguard benchmark --json
 ```
 
 ---
 
 ### Mode B — FastAPI Control Plane (`uvicorn`)
-Requires the optional API extras (`pip install -e ".[api]"`). Launch via the `create_app` factory in [`src/mcp_trust_spend_guard/api.py`](../src/mcp_trust_spend_guard/api.py):
+Requires the optional API extras (`pip install -e ".[api]"`). Launch via the `create_app` factory in [`src/mcp_spendguard/api.py`](../src/mcp_spendguard/api.py):
 
 ```bash
 MCP_GUARD_WEBHOOK_SECRET="replace-with-hmac-secret" \
 MCP_GUARD_ENFORCE_LICENSE=1 \
-  uvicorn mcp_trust_spend_guard.api:create_app --factory --port 8080
+  uvicorn mcp_spendguard.api:create_app --factory --port 8080
 ```
 
 Interactive OpenAPI documentation is available at `/docs`.
@@ -106,7 +106,7 @@ Interactive OpenAPI documentation is available at `/docs`.
 
 ---
 
-### Mode C — Native Rust L7 STDIO Data Plane (`mcp-trust-guard-rs`)
+### Mode C — Native Rust L7 STDIO Data Plane (`mcp-spendguard-rs`)
 Zero external crate dependencies (`std`-only, reproducible offline builds) in [`rust/`](../rust/Cargo.toml):
 
 ```bash
@@ -116,7 +116,7 @@ cargo build --release --offline
 
 # Stream-filter noisy MCP stdout (non-JSON-RPC lines divert cleanly to stderr)
 printf 'npm warn deprecated inflight@1.0.6\n{"jsonrpc":"2.0","id":1,"result":{}}\n' \
-  | ./target/release/mcp-trust-guard-rs
+  | ./target/release/mcp-spendguard-rs
 ```
 
 For embedding directly into Rust services, use [`RustMcpGuard`](../rust/src/lib.rs) (FNV-1a 64-bit schema pinning, `MCP03` detector, and sub-microsecond `CircuitOpenNoProgressLoop`).
@@ -128,7 +128,7 @@ For embedding directly into Rust services, use [`RustMcpGuard`](../rust/src/lib.
 #### Python Library Integration
 ```python
 from pathlib import Path
-from mcp_trust_spend_guard import McpGuardGateway, TelemetryVault
+from mcp_spendguard import McpGuardGateway, TelemetryVault
 
 tools = [
     {
@@ -153,8 +153,8 @@ print(vault.get_summary().to_dict())
 
 #### Multi-Stage Docker Container
 ```bash
-docker build -t mcp-trust-spend-guard:1.0.0 .
-docker run --rm mcp-trust-spend-guard:1.0.0 benchmark --json
+docker build -t mcp-spendguard:1.0.0 .
+docker run --rm mcp-spendguard:1.0.0 benchmark --json
 ```
 
 #### Full Verification & Linting Suite

@@ -1,4 +1,4 @@
-"""CLI Interface for Enterprise MCP Trust & Runaway Spend Guard (`mcp-trust-guard`)."""
+"""CLI Interface for Enterprise MCP Trust & Runaway Spend Guard (`mcp-spendguard`)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from mcp_trust_spend_guard.models import GuardVerdict
-from mcp_trust_spend_guard.proxy import LockfileManager, NoProgressCircuitBreaker, StdioSanitizer
-from mcp_trust_spend_guard.scanner import McpSecurityScanner
+from mcp_spendguard.models import GuardVerdict
+from mcp_spendguard.proxy import LockfileManager, NoProgressCircuitBreaker, StdioSanitizer
+from mcp_spendguard.scanner import McpSecurityScanner
 
 
 def _load_json_file(path: Path) -> dict[str, Any]:
@@ -155,7 +155,7 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="mcp-trust-guard",
+        prog="mcp-spendguard",
         description=(
             "Enterprise MCP Trust & Runaway Spend Guard — SHA-256 Schema Lockfile, "
             "OWASP MCP03 Scanner & No-Progress Token-Loop Circuit Breaker."
