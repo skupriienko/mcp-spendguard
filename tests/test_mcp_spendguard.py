@@ -9,7 +9,7 @@ import re
 import warnings
 from pathlib import Path
 
-from mcp_trust_spend_guard import (
+from mcp_spendguard import (
     FindingSeverity,
     GuardVerdict,
     LockfileManager,
@@ -20,8 +20,8 @@ from mcp_trust_spend_guard import (
     TelemetryVault,
     canonicalize_tool_schema,
 )
-from mcp_trust_spend_guard.api import create_app
-from mcp_trust_spend_guard.cli import main as cli_main
+from mcp_spendguard.api import create_app
+from mcp_spendguard.cli import main as cli_main
 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", DeprecationWarning)

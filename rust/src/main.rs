@@ -1,8 +1,8 @@
-//! CLI STDIO L7 Filter Binary (`mcp-trust-guard-rs`).
+//! CLI STDIO L7 Filter Binary (`mcp-spendguard-rs`).
 
 use std::io::{self, BufRead, Write};
 
-use mcp_trust_spend_guard_rs::{classify_stdio_line, StdioFrameKind};
+use mcp_spendguard_rs::{classify_stdio_line, StdioFrameKind};
 
 fn main() -> io::Result<()> {
     let stdin = io::stdin();

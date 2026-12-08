@@ -1,4 +1,4 @@
-{% set name = "mcp-trust-spend-guard" %}
+{% set name = "mcp-spendguard" %}
 {% set version = "1.0.0" %}
 
 package:
@@ -13,8 +13,8 @@ build:
   number: 0
   script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   entry_points:
-    - mcp-trust-guard = mcp_trust_spend_guard.cli:main
-    - mcp-guard = mcp_trust_spend_guard.cli:main
+    - mcp-spendguard = mcp_spendguard.cli:main
+    - mcp-guard = mcp_spendguard.cli:main
 
 requirements:
   host:
@@ -27,18 +27,18 @@ requirements:
 
 test:
   imports:
-    - mcp_trust_spend_guard
+    - mcp_spendguard
   commands:
     - pip check
-    - mcp-trust-guard --help
-    - mcp-trust-guard benchmark --json
+    - mcp-spendguard --help
+    - mcp-spendguard benchmark --json
 
 about:
-  home: https://github.com/skupriienko/mcp-trust-spend-guard
+  home: https://github.com/skupriienko/mcp-spendguard
   summary: Deterministic L7 MCP Proxy, SHA-256 Schema Lockfile, OWASP MCP03 Scanner & No-Progress Circuit Breaker
   license: Apache-2.0
   license_file: LICENSE
-  dev_url: https://github.com/skupriienko/mcp-trust-spend-guard
+  dev_url: https://github.com/skupriienko/mcp-spendguard
 
 extra:
   recipe-maintainers:

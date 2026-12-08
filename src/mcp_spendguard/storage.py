@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from mcp_trust_spend_guard.models import GuardDecision, GuardVerdict, TelemetrySummary
+from mcp_spendguard.models import GuardDecision, GuardVerdict, TelemetrySummary
 
 
 class TelemetryVault:

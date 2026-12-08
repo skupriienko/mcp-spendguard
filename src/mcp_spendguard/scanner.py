@@ -6,7 +6,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from mcp_trust_spend_guard.models import FindingSeverity, ScanReport, SecurityFinding
+from mcp_spendguard.models import FindingSeverity, ScanReport, SecurityFinding
 
 # Unicode Bidi overrides and Zero-Width invisible characters used in Trojan Source / MCP03 attacks
 _HIDDEN_UNICODE_CHARS: frozenset[str] = frozenset(

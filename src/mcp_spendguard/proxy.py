@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from mcp_trust_spend_guard.models import (
+from mcp_spendguard.models import (
     FindingSeverity,
     GuardDecision,
     GuardVerdict,
@@ -17,8 +17,8 @@ from mcp_trust_spend_guard.models import (
     McpLockfile,
     SanitizedStdioBatch,
 )
-from mcp_trust_spend_guard.scanner import McpSecurityScanner
-from mcp_trust_spend_guard.storage import TelemetryVault
+from mcp_spendguard.scanner import McpSecurityScanner
+from mcp_spendguard.storage import TelemetryVault
 
 MAX_FRAME_BYTES: int = 1_048_576  # 1 MiB ceiling per JSON-RPC STDIO line
 

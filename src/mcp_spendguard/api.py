@@ -14,14 +14,14 @@ from typing import Any
 from fastapi import FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from mcp_trust_spend_guard.proxy import (
+from mcp_spendguard.proxy import (
     LockfileManager,
     McpGuardGateway,
     NoProgressCircuitBreaker,
     StdioSanitizer,
 )
-from mcp_trust_spend_guard.scanner import McpSecurityScanner
-from mcp_trust_spend_guard.storage import TelemetryVault
+from mcp_spendguard.scanner import McpSecurityScanner
+from mcp_spendguard.storage import TelemetryVault
 
 
 class ScanRequest(BaseModel):
@@ -52,7 +52,7 @@ def create_app(
     require_license_for_pro: bool | None = None,
 ) -> FastAPI:
     """Create the FastAPI Control Plane application instance."""
-    resolved_db = db_path or (Path(tempfile.gettempdir()) / "mcp_trust_spend_guard.db")
+    resolved_db = db_path or (Path(tempfile.gettempdir()) / "mcp_spendguard.db")
     resolved_secret = (
         webhook_secret
         or os.environ.get("MCP_GUARD_WEBHOOK_SECRET")
@@ -94,7 +94,7 @@ def create_app(
     def health() -> dict[str, Any]:
         return {
             "status": "ok",
-            "service": "mcp-trust-spend-guard",
+            "service": "mcp-spendguard",
             "version": "1.0.0",
             "licensing_mode": "commercial_enforced" if enforced else "community_seed_under_200",
             "worm_chain_valid": vault.verify_worm_chain(),
