@@ -1,10 +1,10 @@
 # Multi-stage Dockerfile for Enterprise MCP Trust & Runaway Spend Guard
-FROM rust:1.85-slim AS rust-builder
+FROM rust:1.100-slim AS rust-builder
 WORKDIR /build/rust
 COPY rust/ .
 RUN cargo build --release
 
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
