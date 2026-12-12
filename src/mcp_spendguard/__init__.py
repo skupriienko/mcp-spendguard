@@ -26,7 +26,7 @@ from mcp_spendguard.proxy import (
 from mcp_spendguard.scanner import McpSecurityScanner
 from mcp_spendguard.storage import TelemetryVault
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 __all__ = [
     "FindingSeverity",
