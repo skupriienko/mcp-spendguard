@@ -106,9 +106,7 @@ class ScanReport:
                 {
                     "ruleId": finding.rule_id,
                     "level": finding.severity.to_sarif_level(),
-                    "message": {
-                        "text": f"{finding.message} (evidence: {finding.evidence})"
-                    },
+                    "message": {"text": f"{finding.message} (evidence: {finding.evidence})"},
                     "locations": [
                         {
                             "physicalLocation": {

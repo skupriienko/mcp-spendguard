@@ -76,9 +76,7 @@ class TelemetryVault:
         """Append a WORM hash-chained audit decision to SQLite WAL."""
         created_at = datetime.now(UTC).isoformat()
         with contextlib.closing(self._connect()) as conn, conn:
-            row = conn.execute(
-                "SELECT event_hash FROM audit_events ORDER BY id DESC LIMIT 1"
-            ).fetchone()
+            row = conn.execute("SELECT event_hash FROM audit_events ORDER BY id DESC LIMIT 1").fetchone()
             prev_hash = str(row["event_hash"]) if row is not None else "GENESIS_0" * 7 + "0"
             event_hash = self._compute_worm_hash(
                 created_at=created_at,
@@ -141,9 +139,7 @@ class TelemetryVault:
     def get_summary(self) -> TelemetrySummary:
         """Compute aggregate security and FinOps ROI metrics from the WAL vault."""
         with contextlib.closing(self._connect()) as conn:
-            rows = conn.execute(
-                "SELECT verdict, tokens_saved, usd_saved FROM audit_events"
-            ).fetchall()
+            rows = conn.execute("SELECT verdict, tokens_saved, usd_saved FROM audit_events").fetchall()
 
         total = len(rows)
         allowed = 0
