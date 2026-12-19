@@ -50,11 +50,13 @@ mcp-spendguard benchmark --json
 from pathlib import Path
 from mcp_spendguard import GuardVerdict, McpGuardGateway, TelemetryVault
 
-tools = [{
-    "name": "query_inventory",
-    "description": "Look up SKU stock quantity.",
-    "inputSchema": {"type": "object", "properties": {"sku": {"type": "string"}}},
-}]
+tools = [
+    {
+        "name": "query_inventory",
+        "description": "Look up SKU stock quantity.",
+        "inputSchema": {"type": "object", "properties": {"sku": {"type": "string"}}},
+    }
+]
 
 vault = TelemetryVault(Path("guard_telemetry.db"))
 gateway = McpGuardGateway.from_tools(tools, server_name="erp-mcp", vault=vault)

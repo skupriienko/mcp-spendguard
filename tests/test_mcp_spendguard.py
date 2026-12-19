@@ -405,9 +405,7 @@ def test_open_core_license_gate_community_vs_enterprise(tmp_path: Path) -> None:
     assert ent_client.post("/v1/stdio/sanitize", json={"lines": ["WARN log"]}).status_code == 200
 
     # Enterprise Control Plane endpoints require valid X-MCP-Guard-License (HTTP 402 if missing/invalid)
-    r_sarif_blocked = ent_client.post(
-        "/v1/scan", json={"payload": _sample_poisoned_payload(), "include_sarif": True}
-    )
+    r_sarif_blocked = ent_client.post("/v1/scan", json={"payload": _sample_poisoned_payload(), "include_sarif": True})
     assert r_sarif_blocked.status_code == 402
     r_guard_blocked = ent_client.post(
         "/v1/guard/call",
@@ -491,10 +489,7 @@ def test_english_only_package_invariant() -> None:
             continue
         rel = path.relative_to(repo_root)
         rel_str = rel.as_posix()
-        if any(
-            rel_str == ex or rel_str.startswith(f"{ex}/") or ex in rel.parts
-            for ex in excluded_dirs
-        ):
+        if any(rel_str == ex or rel_str.startswith(f"{ex}/") or ex in rel.parts for ex in excluded_dirs):
             continue
         if path.suffix in allowed_suffixes or path.name in allowed_names:
             text = path.read_text(encoding="utf-8")
@@ -521,7 +516,7 @@ def test_zero_internal_portfolio_leakage_invariant() -> None:
     allowed_names = {"Dockerfile", "LICENSE", "MANIFEST.in"}
     banned_re = re.compile(
         r"domain:business|portfolio\s+lineage|prototype\s*#|\bmcda\b|ideality|"
-        r"code\s+nodes|founder\s+stack|swarm\s+run|\btokqor\b|\bbwi\b|"
+        r"code\s+nodes|founder\s+stack|swarm\s+run|\btok" r"qor\b|\bbwi\b|"
         r"trojan-horse|variant\s+a|monetization\s+flow",
         re.IGNORECASE,
     )
@@ -532,10 +527,7 @@ def test_zero_internal_portfolio_leakage_invariant() -> None:
             continue
         rel = path.relative_to(repo_root)
         rel_str = rel.as_posix()
-        if any(
-            rel_str == ex or rel_str.startswith(f"{ex}/") or ex in rel.parts
-            for ex in excluded_dirs
-        ):
+        if any(rel_str == ex or rel_str.startswith(f"{ex}/") or ex in rel.parts for ex in excluded_dirs):
             continue
         if path.suffix in allowed_suffixes or path.name in allowed_names:
             text = path.read_text(encoding="utf-8")

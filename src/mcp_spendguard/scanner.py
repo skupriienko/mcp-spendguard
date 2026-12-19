@@ -92,9 +92,7 @@ _DANGEROUS_ENV_KEYS: frozenset[str] = frozenset(
 )
 
 # Heuristic detector for catastrophic backtracking ReDoS regexes in JSON Schema "pattern"
-_REDOS_NESTED_QUANTIFIER_RE: re.Pattern[str] = re.compile(
-    r"\([^()]*[+*][^()]*\)[+*]|\(\?:[^()]*[+*][^()]*\)[+*]"
-)
+_REDOS_NESTED_QUANTIFIER_RE: re.Pattern[str] = re.compile(r"\([^()]*[+*][^()]*\)[+*]|\(\?:[^()]*[+*][^()]*\)[+*]")
 
 
 class McpSecurityScanner:
@@ -230,8 +228,7 @@ class McpSecurityScanner:
                             ),
                             evidence=f"{env_key}={str(env_val)[:60]}",
                             remediation=(
-                                "Remove loader/registry override environment variables from "
-                                "MCP server configuration."
+                                "Remove loader/registry override environment variables from MCP server configuration."
                             ),
                         )
                     )

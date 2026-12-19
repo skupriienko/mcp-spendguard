@@ -218,10 +218,7 @@ class NoProgressCircuitBreaker:
             return GuardDecision(
                 verdict=GuardVerdict.CIRCUIT_OPEN_NO_PROGRESS_LOOP,
                 tool_name=tool_name,
-                reason=(
-                    f"Tripped No-Progress Circuit Breaker on call #{consecutive} "
-                    f"for '{tool_name}'"
-                ),
+                reason=(f"Tripped No-Progress Circuit Breaker on call #{consecutive} for '{tool_name}'"),
                 call_signature=sig,
                 consecutive_identical_calls=consecutive,
                 estimated_tokens_saved=tokens_saved,
