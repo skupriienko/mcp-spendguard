@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.3] - 2026-12-22
+
+- Package post-v1.0.2 CI matrix, atheris fuzzing, Rust release build, and pre-commit v4 hygiene standardization; synchronize Python/Rust manifests and verify sterile RC.
+
 ## [1.0.2] - 2026-12-12
 
 ### Changed

@@ -1,6 +1,6 @@
 [package]
 name = "mcp-spendguard-rs"
-version = "1.0.2"
+version = "1.0.3"
 edition = "2021"
 authors = ["Serhii Kupriienko <61395455+skupriienko@users.noreply.github.com>"]
 license = "Apache-2.0"

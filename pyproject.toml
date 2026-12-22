@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-spendguard"
-version = "1.0.2"
+version = "1.0.3"
 description = "Stop silent MCP tool-poisoning, schema rug-pulls, stdout JSON-RPC corruption, and runaway agent token loops before they hit production."
 readme = "README.md"
 authors = [
