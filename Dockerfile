@@ -4,7 +4,7 @@ WORKDIR /build/rust
 COPY rust/ .
 RUN cargo build --release
 
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
